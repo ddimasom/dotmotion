@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>dotmotion</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <main class="workspace">
+      <canvas id="backdrop-dots" aria-hidden="true"></canvas>
+
+      <aside class="controls-panel" id="controls-panel" aria-label="параметры">
+        <h1>dotmotion</h1>
+        <input id="video-input" type="file" accept="video/*" hidden />
+        <button class="plain-action" id="upload-video" type="button">добавить</button>
+        <button class="plain-action" id="download-video" type="button" disabled>скачать</button>
+
+        <section class="parameter count-parameter">
+          <label for="count-range">количество</label>
+          <output id="count-value" class="visually-hidden">9</output>
+          <input id="count-range" class="range" type="range" min="3" max="60" step="1" value="9" aria-label="количество кружков" />
+        </section>
+
+        <section class="parameter size-parameter">
+          <label for="size-range">размер</label>
+          <output id="size-value" class="visually-hidden">19%</output>
+          <input id="size-range" class="range" type="range" min="4" max="30" step="1" value="19" aria-label="размер кружков" />
+        </section>
+
+        <section class="parameter motion-parameter">
+          <div class="parameter-label">движение</div>
+          <div class="motion-options" role="group" aria-label="режим движения">
+            <button type="button" class="motion-option" data-mode="drift" aria-pressed="false">плавно</button>
+            <button type="button" class="motion-option is-selected" data-mode="still" aria-pressed="true">статично</button>
+            <button type="button" class="motion-option" data-mode="reposition" aria-pressed="false">перестановка</button>
+          </div>
+        </section>
+
+        <section class="parameter speed-parameter" id="speed-control" hidden>
+          <label for="speed-range">скорость</label>
+          <output id="speed-value" class="visually-hidden">42%</output>
+          <input id="speed-range" class="range" type="range" min="0" max="100" step="1" value="42" aria-label="скорость движения" />
+        </section>
+
+        <section class="parameter interval-parameter" id="interval-control" hidden>
+          <div class="parameter-label">интервал</div>
+          <div class="interval-options" role="group" aria-label="интервал перестановки">
+            <button type="button" data-interval="1">1 сек</button>
+            <button type="button" data-interval="2" class="is-selected">2 сек</button>
+            <button type="button" data-interval="3">3 сек</button>
+          </div>
+        </section>
+
+        <section class="parameter position-parameter">
+          <div class="parameter-label">положение</div>
+          <div class="position-options" role="group" aria-label="расположение кружков">
+            <button type="button" data-position="spread" class="position-option is-selected" aria-pressed="true">везде</button>
+            <button type="button" data-position="edges" class="position-option" aria-pressed="false">по краям</button>
+            <button type="button" data-position="inside" class="position-option" aria-pressed="false">внутри силуэта</button>
+            <button type="button" data-position="behind" class="position-option" aria-pressed="false">за силуэтом</button>
+          </div>
+        </section>
+
+        <button class="color-label" id="color-toggle" type="button" aria-expanded="false" aria-controls="color-popover">цвета</button>
+        <div class="color-popover" id="color-popover" hidden>
+          <button type="button" class="color-swatch is-selected" data-color="#f52b88" aria-label="ярко-розовый" aria-pressed="true" style="--swatch:#f52b88"></button>
+          <button type="button" class="color-swatch is-selected" data-color="#e995ee" aria-label="сиреневый" aria-pressed="true" style="--swatch:#e995ee"></button>
+          <button type="button" class="color-swatch is-selected" data-color="#f8e5fb" aria-label="светло-сиреневый" aria-pressed="true" style="--swatch:#f8e5fb"></button>
+          <button type="button" class="color-swatch" data-color="#ee39bc" aria-label="фуксия" aria-pressed="false" style="--swatch:#ee39bc"></button>
+          <button type="button" class="color-swatch" data-color="#cf7add" aria-label="фиолетовый" aria-pressed="false" style="--swatch:#cf7add"></button>
+          <button type="button" class="color-swatch" data-color="#f4b4ec" aria-label="пудрово-розовый" aria-pressed="false" style="--swatch:#f4b4ec"></button>
+          <button type="button" class="color-swatch" data-color="#e64b91" aria-label="розовый" aria-pressed="false" style="--swatch:#e64b91"></button>
+          <button type="button" class="color-swatch" data-color="#f7d8f6" aria-label="нежно-розовый" aria-pressed="false" style="--swatch:#f7d8f6"></button>
+          <button type="button" class="color-swatch" data-color="#b7ff00" aria-label="кислотно-зелёный" aria-pressed="false" style="--swatch:#b7ff00"></button>
+          <button type="button" class="color-swatch" data-color="#1e4dff" aria-label="кислотно-синий" aria-pressed="false" style="--swatch:#1e4dff"></button>
+        </div>
+
+        <footer class="signature">навайбкодено димой пановым 2026</footer>
+      </aside>
+
+      <section class="preview-panel" aria-label="предпросмотр видео">
+        <div class="video-stage" id="stage" aria-label="видео">
+          <div class="placeholder" id="placeholder"><button class="stage-upload" id="upload-stage" type="button">загрузить видео</button></div>
+          <video id="video" playsinline preload="metadata"></video>
+          <canvas id="overlay" aria-hidden="true"></canvas>
+          <div class="drop-hint" id="drop-hint">отпустите видео</div>
+        </div>
+        <div class="player-controls">
+          <button class="play-action" id="play-toggle" type="button" disabled>пуск</button>
+          <span class="time-label" id="current-time">00:00</span>
+          <input class="timeline" id="timeline" type="range" min="0" max="1000" value="0" aria-label="позиция видео" disabled />
+          <span class="time-label" id="duration">00:00</span>
+        </div>
+      </section>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+  </body>
+</html>
